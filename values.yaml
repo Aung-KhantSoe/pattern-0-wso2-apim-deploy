@@ -1,0 +1,78 @@
+# values.yaml
+# NOTE: values for a dependency live under the dependency's chart name key.
+wso2am-all-in-one:
+  # Keep the default Pattern-0 behavior (embedded DBs, single node).
+  # We only set sane image + ingress bits.
+
+  kubernetes:
+    ingressClass: "nginx"
+    ingress:
+      management:
+        enabled: true
+        hostname: "am.example.com"   # change to your domain or use <LB-IP>.nip.io
+        annotations:
+          nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+      gateway:
+        enabled: true
+        hostname: "gw.example.com"   # change to your domain or use <LB-IP>.nip.io
+        annotations:
+          nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+      websocket:
+        enabled: false
+      websub:
+        enabled: false
+
+  wso2:
+    apim:
+      version: "4.5.0"
+      secureVaultEnabled: false
+      configurations:
+        # Leave defaults so Pattern-0 uses embedded DBs.
+        # Admin creds (dev only) – change for anything beyond a quick test.
+        adminUsername: "admin"
+        adminPassword: "admin"
+
+    deployment:
+      highAvailability: false
+      image:
+        # Public evaluation image (ok for dev). For production, use your WSO2 subscription registry.
+        registry: "docker.io"
+        repository: "wso2/wso2am"
+        tag: "4.5.0"
+        digest: ""                   # leave empty when using tag
+        imagePullPolicy: IfNotPresent
+        imagePullSecrets:
+          enabled: false
+
+      # Give the server time to boot; WSO2 is heavy.
+      startupProbe:
+        tcpSocket:
+          port: 9443
+        initialDelaySeconds: 60
+        periodSeconds: 10
+        failureThreshold: 60      # ~10 minutes max startup
+      livenessProbe:
+        tcpSocket:
+          port: 9443
+        initialDelaySeconds: 180
+        periodSeconds: 20
+        failureThreshold: 10
+      readinessProbe:
+        tcpSocket:
+          port: 9443
+        initialDelaySeconds: 120
+        periodSeconds: 10
+        failureThreshold: 10
+
+      resources:
+        requests:
+          cpu: "2000m"
+          memory: "2Gi"
+        limits:
+          cpu: "3000m"
+          memory: "3Gi"
+        jvm:
+          memory:
+            xms: "2048m"
+            xmx: "2048m"
+

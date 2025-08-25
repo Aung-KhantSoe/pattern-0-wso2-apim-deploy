@@ -1,0 +1,12 @@
+# Chart.yaml
+apiVersion: v2
+name: wso2-apim-p0
+description: WSO2 API Manager Pattern-0 (all-in-one) via GitOps
+type: application
+version: 0.1.0
+
+dependencies:
+  - name: wso2am-all-in-one
+    version: 4.5.0-3
+    repository: https://wso2.github.io/kubernetes-apim
+
